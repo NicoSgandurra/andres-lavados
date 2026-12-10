@@ -2,14 +2,25 @@
   const STORAGE_KEY = 'andres-theme';
   const DISPLAY_PHONE = '260 411-9947';
   const PAGE_URL = 'https://nicosgandurra.github.io/andres-lavados/';
+  const GOOGLE_MAPS_URL = 'https://maps.app.goo.gl/4QkCgrbJcpE8gLH28';
+  const APPLE_MAPS_URL =
+    'https://maps.apple.com/?daddr=-34.629101,-68.3378641&q=Quiroga%20131%2C%20San%20Rafael%2C%20Mendoza';
 
   const root = document.documentElement;
   const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
   const themeSlider = document.getElementById('theme-slider');
+  const mapsLink = document.getElementById('maps-link');
   const copyBtn = document.getElementById('copy-phone-btn');
   const copyLabel = document.getElementById('copy-phone-label');
   const shareBtn = document.getElementById('share-btn');
   const toastEl = document.getElementById('status-toast');
+
+  if (mapsLink) {
+    const isIOS =
+      /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    mapsLink.href = isIOS ? APPLE_MAPS_URL : GOOGLE_MAPS_URL;
+  }
 
   let toastTimer = null;
   let copyTimer = null;

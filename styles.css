@@ -356,6 +356,10 @@ html[data-theme="dark"] .logo-ring {
   background: linear-gradient(135deg, #1d8cf8 0%, #0058cc 100%);
 }
 
+.tab-maps {
+  background: linear-gradient(135deg, #f04438 0%, #c81e1e 100%);
+}
+
 .pill-content {
   flex: 1;
   min-width: 0;
