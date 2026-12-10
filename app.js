@@ -36,9 +36,6 @@
         isDark ? 'Cambiar a fondo blanco' : 'Activar modo oscuro'
       );
     }
-    if (typeof window.updateAsciiTheme === 'function') {
-      window.updateAsciiTheme(isDark ? 'dark' : 'light');
-    }
   }
 
   applyTheme(root.dataset.theme === 'dark' ? 'dark' : 'light');
