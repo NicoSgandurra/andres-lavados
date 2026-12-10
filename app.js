@@ -1,53 +1,59 @@
 (() => {
-  const WA_NUMBER = '5492604119947';
+  const STORAGE_KEY = 'andres-theme';
   const DISPLAY_PHONE = '260 411-9947';
   const PAGE_URL = 'https://nicosgandurra.github.io/andres-lavados/';
 
-  const PRESETS = {
-    auto: 'Hola Andrés, me podrías pasar los precios y las fechas que tenés disponibles para pedirte un turno para lavar mi auto?',
-    moto: 'Hola Andrés, me podrías pasar los precios y las fechas que tenés disponibles para pedirte un turno para lavar mi moto?',
-    tapizados: 'Hola Andrés, me podrías pasar los precios y disponibilidad para hacer una limpieza de tapizados y asientos?',
-    detailing: 'Hola Andrés, me podrías pasar info, precios y fechas disponibles para un servicio de detailing completo?'
-  };
-
-  const pillButtons = document.querySelectorAll('.pill-btn');
-  const waLink = document.getElementById('wa-cta-link');
-  const waPreviewText = document.getElementById('wa-preview-text');
+  const root = document.documentElement;
+  const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+  const themeSlider = document.getElementById('theme-slider');
   const copyBtn = document.getElementById('copy-phone-btn');
-  const shareBtn = document.getElementById('share-page-btn');
-  const toastEl = document.getElementById('action-toast');
-  const motionToggle = document.getElementById('motion-toggle');
+  const copyLabel = document.getElementById('copy-phone-label');
+  const shareBtn = document.getElementById('share-btn');
+  const toastEl = document.getElementById('status-toast');
 
   let toastTimer = null;
+  let copyTimer = null;
 
-  function showToast(message) {
+  function showToast(text) {
     if (!toastEl) return;
-    toastEl.textContent = message;
+    toastEl.textContent = text;
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       toastEl.textContent = '';
-    }, 3000);
+    }, 2800);
   }
 
-  function updateWhatsAppPreset(presetKey) {
-    const message = PRESETS[presetKey] || PRESETS.auto;
-    if (waLink) {
-      waLink.href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(message)}`;
+  function applyTheme(theme) {
+    const isDark = theme === 'dark';
+    root.dataset.theme = isDark ? 'dark' : 'light';
+    if (colorSchemeMeta) {
+      colorSchemeMeta.content = isDark ? 'dark' : 'light';
     }
-    if (waPreviewText) {
-      waPreviewText.textContent = `“${message}”`;
+    if (themeSlider) {
+      themeSlider.setAttribute('aria-checked', String(isDark));
+      themeSlider.setAttribute(
+        'aria-label',
+        isDark ? 'Cambiar a fondo blanco' : 'Activar modo oscuro'
+      );
     }
-    pillButtons.forEach((btn) => {
-      const active = btn.dataset.preset === presetKey;
-      btn.classList.toggle('is-active', active);
-      btn.setAttribute('aria-pressed', String(active));
+  }
+
+  applyTheme(root.dataset.theme === 'dark' ? 'dark' : 'light');
+
+  if (themeSlider) {
+    themeSlider.addEventListener('click', () => {
+      const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      try {
+        localStorage.setItem(STORAGE_KEY, next);
+      } catch {}
     });
   }
 
-  pillButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      updateWhatsAppPreset(btn.dataset.preset);
-    });
+  window.addEventListener('storage', (event) => {
+    if (event.key === STORAGE_KEY && (event.newValue === 'light' || event.newValue === 'dark')) {
+      applyTheme(event.newValue);
+    }
   });
 
   if (copyBtn) {
@@ -55,6 +61,13 @@
       try {
         await navigator.clipboard.writeText(DISPLAY_PHONE);
         showToast('Número copiado: 260 411-9947');
+        if (copyLabel) {
+          copyLabel.textContent = 'Número copiado';
+          clearTimeout(copyTimer);
+          copyTimer = setTimeout(() => {
+            copyLabel.textContent = 'Copiar número';
+          }, 2200);
+        }
       } catch {
         showToast('Teléfono: 260 411-9947');
       }
@@ -64,8 +77,8 @@
   if (shareBtn) {
     shareBtn.addEventListener('click', async () => {
       const shareData = {
-        title: 'Andrés Carballo — Lavadero de Autos & Detailing',
-        text: 'Sacá tu turno para lavar tu auto o moto con Andrés Carballo:',
+        title: 'Andrés Carballo | Lavado y Detailing',
+        text: 'Contactá a Andrés Carballo por WhatsApp o Instagram:',
         url: PAGE_URL
       };
       if (navigator.share) {
@@ -78,31 +91,10 @@
       }
       try {
         await navigator.clipboard.writeText(PAGE_URL);
-        showToast('Enlace copiado para compartir');
+        showToast('Enlace copiado');
       } catch {
         showToast(PAGE_URL);
       }
-    });
-  }
-
-  // Accessible background motion pause/play toggle (WCAG 2.2.2)
-  const STORAGE_KEY = 'andres-lavados-motion-paused';
-
-  function applyMotionState(paused) {
-    document.body.classList.toggle('motion-paused', paused);
-    if (motionToggle) {
-      motionToggle.textContent = paused ? 'Activar animaciones' : 'Pausar animaciones';
-    }
-  }
-
-  const savedPaused = localStorage.getItem(STORAGE_KEY) === 'true';
-  applyMotionState(savedPaused);
-
-  if (motionToggle) {
-    motionToggle.addEventListener('click', () => {
-      const nextPaused = !document.body.classList.contains('motion-paused');
-      localStorage.setItem(STORAGE_KEY, String(nextPaused));
-      applyMotionState(nextPaused);
     });
   }
 })();
